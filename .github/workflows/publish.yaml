@@ -1,7 +1,10 @@
-name: Publish to pub.dev
+name: Verify and publish
 
 on:
+  pull_request:
   push:
+    branches:
+      - main
     tags:
       - '[0-9]+.[0-9]+.[0-9]+'
 
@@ -13,15 +16,28 @@ jobs:
       contents: read
     steps:
       - uses: actions/checkout@v6
+      - name: Verify release tag matches package version
+        if: github.event_name == 'push' && startsWith(github.ref, 'refs/tags/')
+        env:
+          RELEASE_TAG: ${{ github.ref_name }}
+        run: python3 .github/scripts/check_release_version.py "$RELEASE_TAG"
+      - name: Test release version check
+        run: python3 -m unittest discover -s .github/scripts -p 'test_*.py'
       - name: Install Flutter
         uses: subosito/flutter-action@v2
         with:
           channel: stable
       - name: Install dependencies
         run: flutter pub get
+      - name: Install example dependencies
+        working-directory: example
+        run: flutter pub get
       - name: Analyze
         run: flutter analyze
       - name: Run tests
+        run: flutter test
+      - name: Run example tests
+        working-directory: example
         run: flutter test
       - name: Check formatting
         run: dart format --output=none --set-exit-if-changed .
@@ -29,6 +45,7 @@ jobs:
   publish:
     name: Publish package
     needs: verify
+    if: github.event_name == 'push' && startsWith(github.ref, 'refs/tags/')
     permissions:
       id-token: write
     uses: dart-lang/setup-dart/.github/workflows/publish.yml@v1
