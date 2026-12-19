@@ -1,3 +1,16 @@
+## 1.3.0
+
+- iPhone models that are not listed yet now get an estimated screen size based
+  on the 460 pixels per inch of recent iPhones, instead of reporting unavailable
+  measurements. Listed models are unchanged, and unknown iPads still report
+  unavailable measurements.
+- Moved the Android plugin from `com.example.screen_helper` to
+  `io.github.tozxii.screen_helper`. Flutter regenerates plugin registration on
+  build, so apps need no change unless their own Android code imports the
+  plugin's Java classes.
+- Removed the unused Kotlin plugin and example activities left over from the
+  Flutter template.
+
 ## 1.2.3
 
 - Added support for the iPhone 17e, iPhone 18 Pro, iPhone 18 Pro Max and iPhone Duo.
