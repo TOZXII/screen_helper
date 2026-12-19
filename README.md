@@ -83,9 +83,12 @@ ScreenHelperWidget(
 
 A failed refresh preserves the last valid data. If the first request fails,
 `ScreenInfo.maybeOf(context)` remains `null`; use `onError` to show an appropriate
-fallback in your app. Unknown iOS models report unavailable physical dimensions
-instead of zero dimensions or infinite PPI. Android measurements with invalid
-physical density are also unavailable.
+fallback in your app. iPhone models that are not listed yet get an estimated
+size based on the 460 pixels per inch of recent iPhones, so new iPhones keep
+working before the package is updated. Other unknown iOS models, such as new
+iPads, report unavailable physical dimensions instead of zero dimensions or
+infinite PPI. Android measurements with invalid physical density are also
+unavailable.
 
 Screen resolution is measured in **physical pixels**. Conversion methods such
 as `mmToPx` use **Flutter logical pixels**, suitable for widget widths and
@@ -99,7 +102,7 @@ Treat dimension maps as immutable; data supplied by the wrapper uses unmodifiabl
 snapshots and compares dimensions by value.
 
 Physical sizes are estimates based on Android's reported display density or the
-iOS model's listed diagonal. Android 11 and later report current window bounds;
+iOS model's listed diagonal (or, for unlisted iPhones, a typical density). Android 11 and later report current window bounds;
 older Android versions report display metrics, and iOS reports native display
 bounds. In split-screen mode, the reported Android window size can therefore
 differ from the full display size.
