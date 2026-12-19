@@ -6,6 +6,7 @@ import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.doAnswer;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.mockConstruction;
+import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
@@ -42,7 +43,7 @@ public class ScreenSizeHelperTest {
   private Rect modernBounds() {
     WindowMetrics windowMetrics = mock(WindowMetrics.class);
     Rect bounds = mock(Rect.class);
-    when(windowManager.getCurrentWindowMetrics()).thenReturn(windowMetrics);
+    when(windowManager.getMaximumWindowMetrics()).thenReturn(windowMetrics);
     when(windowMetrics.getBounds()).thenReturn(bounds);
     when(bounds.width()).thenReturn(900);
     when(bounds.height()).thenReturn(1200);
@@ -63,7 +64,28 @@ public class ScreenSizeHelperTest {
       assertEquals(1200.0, helper.screenSizeInPixels().get("width"), 0.0);
       assertEquals(3.0, helper.getScreenSizeInInches().get("width"), 0.0);
       assertEquals(2.0, helper.getScreenSizeInInches().get("height"), 0.0);
-      verify(windowManager, times(5)).getCurrentWindowMetrics();
+      verify(windowManager, times(5)).getMaximumWindowMetrics();
+      verify(windowManager, never()).getCurrentWindowMetrics();
+    }
+  }
+
+  @Test
+  public void reportsTheFullDisplayInSplitScreen() {
+    modernBounds();
+    // In split screen the app's own window covers only part of the display.
+    WindowMetrics splitWindow = mock(WindowMetrics.class);
+    Rect splitBounds = mock(Rect.class);
+    when(windowManager.getCurrentWindowMetrics()).thenReturn(splitWindow);
+    when(splitWindow.getBounds()).thenReturn(splitBounds);
+    when(splitBounds.width()).thenReturn(900);
+    when(splitBounds.height()).thenReturn(600);
+    ScreenSizeHelper helper = new ScreenSizeHelper(activity, 30);
+    try (MockedConstruction<DisplayMetrics> ignored = mockConstruction(DisplayMetrics.class)) {
+      assertEquals(900.0, helper.screenSizeInPixels().get("width"), 0.0);
+      assertEquals(1200.0, helper.screenSizeInPixels().get("height"), 0.0);
+      assertEquals(3.0, helper.getScreenSizeInInches().get("width"), 0.0);
+      assertEquals(4.0, helper.getScreenSizeInInches().get("height"), 0.0);
+      verify(windowManager, never()).getCurrentWindowMetrics();
     }
   }
 

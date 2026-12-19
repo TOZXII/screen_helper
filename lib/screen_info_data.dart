@@ -1,4 +1,5 @@
 import 'dart:math';
+import 'dart:ui' show Size;
 
 class ScreenInfoData {
   /// Supply exactly one of [devicePixelRatio] or the legacy [dpi] argument.
@@ -21,9 +22,13 @@ class ScreenInfoData {
   final double? _legacyDpi;
 
   /// The screen size in inches (width and height).
+  ///
+  /// [sizeInInches] gives the same values as a Flutter [Size].
   final Map<String, double> screenSizeInInches;
 
   /// The screen resolution in pixels (width and height).
+  ///
+  /// [sizeInPixels] gives the same values as a Flutter [Size].
   final Map<String, double> screenResolution;
 
   /// The number of physical pixels per Flutter logical pixel.
@@ -64,6 +69,16 @@ class ScreenInfoData {
 
   /// Returns the screen's aspect ratio.
   double get screenAspectRatio => screenWidthInPixels / screenHeightInPixels;
+
+  /// The screen size in inches as a [Size].
+  ///
+  /// Same values as [screenWidthInInches] and [screenHeightInInches].
+  Size get sizeInInches => Size(screenWidthInInches, screenHeightInInches);
+
+  /// The screen resolution in physical pixels as a [Size].
+  ///
+  /// Same values as [screenWidthInPixels] and [screenHeightInPixels].
+  Size get sizeInPixels => Size(screenWidthInPixels, screenHeightInPixels);
 
   double _calculateDiagonalInPixels() {
     return sqrt(pow(screenWidthInPixels, 2) + pow(screenHeightInPixels, 2));

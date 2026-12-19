@@ -1,3 +1,4 @@
+import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:screen_helper/screen_helper.dart';
 import 'package:screen_helper/screen_helper_platform_interface.dart';
@@ -60,6 +61,29 @@ void main() {
     expect(screenInfoData.screenAspectRatio, closeTo(0.5625, 0.0001));
     expect(screenInfoData.screenDiagonalInInches, closeTo(8.9, 0.1));
     expect(screenInfoData.ppi, closeTo(247, 1.0));
+  });
+
+  test('exposes sizes as Flutter Size values', () {
+    const screenInfoData = ScreenInfoData(
+      screenSizeInInches: {'width': 5.5, 'height': 7.0},
+      screenResolution: {'width': 1080, 'height': 1920},
+      devicePixelRatio: 2.0,
+    );
+
+    expect(screenInfoData.sizeInInches, const Size(5.5, 7.0));
+    expect(screenInfoData.sizeInPixels, const Size(1080, 1920));
+    expect(screenInfoData.sizeInPixels.aspectRatio,
+        screenInfoData.screenAspectRatio);
+  });
+
+  test('Size getters reject unavailable dimensions', () {
+    const data = ScreenInfoData(
+      screenSizeInInches: {'height': 4},
+      screenResolution: {'width': 900, 'height': 0},
+      devicePixelRatio: 3,
+    );
+    expect(() => data.sizeInInches, throwsArgumentError);
+    expect(() => data.sizeInPixels, throwsArgumentError);
   });
 
   test('legacy dpi constructor and getter match devicePixelRatio', () {

@@ -33,6 +33,10 @@ class ScreenHelperWidget extends StatefulWidget {
   ///
   /// The last valid data remains available through [ScreenInfo.maybeOf].
   /// Before the first successful measurement, that method returns null.
+  ///
+  /// On platforms without a native implementation, such as web and desktop,
+  /// this receives an [UnsupportedError] once, and the widget stops asking
+  /// for measurements.
   final void Function(Object error, StackTrace stackTrace)? onError;
 
   const ScreenHelperWidget({
@@ -50,6 +54,10 @@ class _ScreenHelperWidgetState extends State<ScreenHelperWidget>
   ScreenInfoData? _screenInfoData;
   int _requestId = 0;
   bool _updateScheduled = false;
+
+  /// Set once the platform reports that it cannot measure the screen, so
+  /// later metrics changes, such as window resizes, do not repeat the error.
+  bool _unsupported = false;
 
   @override
   void initState() {
@@ -76,6 +84,7 @@ class _ScreenHelperWidgetState extends State<ScreenHelperWidget>
   }
 
   void _scheduleUpdate() {
+    if (_unsupported) return;
     // Invalidate pending results immediately, including while a new frame is
     // still waiting to update MediaQuery after a metrics change.
     _requestId++;
@@ -120,6 +129,7 @@ class _ScreenHelperWidgetState extends State<ScreenHelperWidget>
       }
     } catch (error, stackTrace) {
       if (!mounted || requestId != _requestId) return;
+      if (error is UnsupportedError) _unsupported = true;
       widget.onError?.call(error, stackTrace);
     }
   }

@@ -5,10 +5,17 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:screen_helper/screen_helper.dart';
+import 'package:screen_helper/screen_helper_method_channel.dart';
 import 'package:screen_helper/screen_helper_platform_interface.dart';
 
 const _size = {'width': 3.0, 'height': 4.0};
 const _resolution = {'width': 900.0, 'height': 1200.0};
+const _channel = MethodChannel('screen_helper');
+
+void _setChannelHandler(Future<Object?>? Function(MethodCall call)? handler) {
+  TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+      .setMockMethodCallHandler(_channel, handler);
+}
 
 class _PendingPlatform extends ScreenHelperPlatform {
   final sizes = <Completer<Map<String, double>?>>[];
@@ -286,4 +293,27 @@ void main() {
     expect(
         () => observed!.screenResolution['width'] = 99, throwsUnsupportedError);
   });
+
+  testWidgets('reports desktop platforms as unsupported once', (tester) async {
+    var calls = 0;
+    _setChannelHandler((_) async {
+      calls++;
+      throw MissingPluginException();
+    });
+    addTearDown(() => _setChannelHandler(null));
+    ScreenHelperPlatform.instance = MethodChannelScreenHelper();
+    await tester.pumpWidget(subject());
+    await tester.pumpAndSettle();
+    expect(errors, hasLength(1));
+    expect(errors.single, isUnsupportedError);
+    expect('${errors.single}', contains('only on Android and iOS'));
+    expect(calls, greaterThan(0));
+    final callsBeforeResize = calls;
+    tester.binding.handleMetricsChanged();
+    await tester.pumpAndSettle();
+    expect(calls, callsBeforeResize);
+    expect(errors, hasLength(1));
+    expect(observed, isNull);
+    expect(tester.takeException(), isNull);
+  }, variant: TargetPlatformVariant.desktop());
 }

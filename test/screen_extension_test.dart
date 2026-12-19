@@ -34,6 +34,32 @@ void main() {
     });
   }
 
+  testWidgets('conversions accept whole numbers and decimals', (tester) async {
+    await tester.pumpWidget(MediaQuery(
+      data: const MediaQueryData(devicePixelRatio: 3),
+      child: ScreenInfo(
+        screenInfoData: const ScreenInfoData(
+          screenSizeInInches: {'width': 3, 'height': 4},
+          screenResolution: {'width': 900, 'height': 1200},
+          devicePixelRatio: 3,
+        ),
+        child: Builder(builder: (context) {
+          // 300 PPI at a pixel ratio of 3 is 100 logical pixels per inch.
+          const wholeMillimeters = 254;
+          const wholeCentimeters = 254;
+          const wholeInches = 2;
+          expect(context.mmToPx(wholeMillimeters), closeTo(1000, 1e-10));
+          expect(context.cmToPx(wholeCentimeters), closeTo(10000, 1e-10));
+          expect(context.inchesToPx(wholeInches), 200);
+          expect(context.pxToInches(50.5), closeTo(0.505, 1e-12));
+          expect(context.pxToMm(50.5), closeTo(12.827, 1e-10));
+          expect(context.pxToCm(50.5), closeTo(1.2827, 1e-10));
+          return const SizedBox();
+        }),
+      ),
+    ));
+  });
+
   testWidgets('converts without MediaQuery using the stored pixel ratio',
       (tester) async {
     await tester.pumpWidget(
