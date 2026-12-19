@@ -1,3 +1,16 @@
+## 1.4.0
+
+- Android 11 and later now measure the full display instead of the app's
+  window, so split-screen and multi-window modes report the same size as full
+  screen, like iOS. Width and height still follow the current rotation on
+  Android.
+- Added `sizeInInches` and `sizeInPixels` to `ScreenInfoData`, returning
+  Flutter `Size` values. The existing maps are unchanged.
+- Unit conversions such as `pxToMm` now accept whole numbers and decimals.
+- On web, Windows, macOS and Linux, `onError` now receives one
+  `UnsupportedError` instead of a `MissingPluginException` on every refresh,
+  and the widget stops asking for measurements.
+
 ## 1.3.0
 
 - iPhone models that are not listed yet now get an estimated screen size based

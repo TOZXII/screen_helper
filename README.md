@@ -36,7 +36,7 @@ In your flutter project add the dependency:
 
 ```yaml
 dependencies:
-  screen_helper: ^1.3.0
+  screen_helper: ^1.4.0
 ```
 
 ## Usage
