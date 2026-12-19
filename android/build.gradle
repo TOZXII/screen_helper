@@ -1,4 +1,4 @@
-group 'com.example.screen_helper'
+group 'io.github.tozxii.screen_helper'
 version '1.0'
 
 buildscript {
@@ -23,7 +23,7 @@ apply plugin: 'com.android.library'
 
 android {
     if (project.android.hasProperty("namespace")) {
-        namespace 'com.example.screen_helper'
+        namespace 'io.github.tozxii.screen_helper'
     }
 
     compileSdk 34

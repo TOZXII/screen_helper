@@ -1,4 +1,4 @@
-package com.example.screen_helper;
+package io.github.tozxii.screen_helper;
 
 import androidx.annotation.NonNull;
 

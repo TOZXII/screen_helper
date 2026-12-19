@@ -32,7 +32,7 @@ flutter:
   plugin:
     platforms:
       android:
-        package: com.example.screen_helper
+        package: io.github.tozxii.screen_helper
         pluginClass: ScreenHelperPlugin
       ios:
         pluginClass: ScreenHelperPlugin
