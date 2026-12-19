@@ -1,3 +1,7 @@
+## 1.2.3
+
+- Added support for the iPhone 17e, iPhone 18 Pro, iPhone 18 Pro Max and iPhone Duo.
+
 ## 1.2.2
 
 - Updated the README.md file.
