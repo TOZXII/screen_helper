@@ -22,6 +22,11 @@
 - Convert millimeters to pixels and vice versa.
 - Convert inches to pixels and vice versa.
 - Convert centimeters to pixels and vice versa.
+- Get the screen size and resolution as Flutter `Size` values.
+
+Measurements work on Android and iOS. On web, Windows, macOS and Linux the
+package reports that the platform is not supported instead of crashing (see
+[Platform support](#platform-support)).
 
 <img alt="App example" src="https://i.imgur.com/ksFQKLx.png" />
 
@@ -102,10 +107,28 @@ Treat dimension maps as immutable; data supplied by the wrapper uses unmodifiabl
 snapshots and compares dimensions by value.
 
 Physical sizes are estimates based on Android's reported display density or the
-iOS model's listed diagonal (or, for unlisted iPhones, a typical density). Android 11 and later report current window bounds;
-older Android versions report display metrics, and iOS reports native display
-bounds. In split-screen mode, the reported Android window size can therefore
-differ from the full display size.
+iOS model's listed diagonal (or, for unlisted iPhones, a typical density). Both
+platforms measure the full display, not the app's window, so split-screen and
+multi-window modes report the same size as full screen. Width and height follow
+the current rotation on Android, while iOS always reports them in portrait
+orientation.
+
+### Platform support
+
+Android and iOS are supported. On other platforms, such as web, Windows, macOS
+and Linux, `ScreenInfo.maybeOf(context)` stays `null` and `onError` receives an
+`UnsupportedError` once, so you can show a fallback:
+
+```dart
+ScreenHelperWidget(
+  onError: (error, stackTrace) {
+    if (error is UnsupportedError) {
+      // This platform can't measure the screen.
+    }
+  },
+  child: const MyApp(),
+)
+```
 
 #### available data:
 
@@ -115,6 +138,11 @@ final Map<String, double> screenSizeInInches = screenInfo.screenSizeInInches;
 
 /// Get screen resolution in pixels {width: , height: }
 final Map<String, double> screenResolution = screenInfo.screenResolution;
+
+/// The same sizes as Flutter Size values
+final Size sizeInInches = screenInfo.sizeInInches;
+final Size sizeInPixels = screenInfo.sizeInPixels;
+
 /// Get physical pixels per Flutter logical pixel
 final double devicePixelRatio = screenInfo.devicePixelRatio;
 
@@ -150,11 +178,13 @@ final double fromMm = context.mmToPx(25.4);
 final double fromCm = context.cmToPx(2.54);
 final double fromInches = context.inchesToPx(1.0);
 
-// Convert integer Flutter logical pixels to physical units.
+// Convert Flutter logical pixels to physical units.
 final double inMm = context.pxToMm(100);
-final double inCm = context.pxToCm(100);
+final double inCm = context.pxToCm(100.5);
 final double inInches = context.pxToInches(100);
 ```
+
+All conversion methods accept whole numbers and decimals.
 
 ## Example
 

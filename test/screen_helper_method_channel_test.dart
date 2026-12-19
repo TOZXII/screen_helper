@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:screen_helper/screen_helper_method_channel.dart';
@@ -67,6 +68,41 @@ void main() {
         platform.getScreenSizeInInches(), throwsA(isA<PlatformException>()));
     await expectLater(
         platform.getScreenResolution(), throwsA(isA<PlatformException>()));
+  });
+
+  group('without a native implementation', () {
+    setUp(() {
+      TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+          .setMockMethodCallHandler(
+              channel, (_) async => throw MissingPluginException());
+    });
+
+    tearDown(() => debugDefaultTargetPlatformOverride = null);
+
+    for (final target in [
+      TargetPlatform.windows,
+      TargetPlatform.macOS,
+      TargetPlatform.linux,
+      TargetPlatform.fuchsia,
+    ]) {
+      test('reports ${target.name} as unsupported', () async {
+        debugDefaultTargetPlatformOverride = target;
+        await expectLater(
+            platform.getScreenSizeInInches(), throwsUnsupportedError);
+        await expectLater(
+            platform.getScreenResolution(), throwsUnsupportedError);
+      });
+    }
+
+    for (final target in [TargetPlatform.android, TargetPlatform.iOS]) {
+      test('keeps the missing plugin error on ${target.name}', () async {
+        debugDefaultTargetPlatformOverride = target;
+        await expectLater(platform.getScreenSizeInInches(),
+            throwsA(isA<MissingPluginException>()));
+        await expectLater(platform.getScreenResolution(),
+            throwsA(isA<MissingPluginException>()));
+      });
+    }
   });
 
   test('rejects malformed channel dimensions', () async {
