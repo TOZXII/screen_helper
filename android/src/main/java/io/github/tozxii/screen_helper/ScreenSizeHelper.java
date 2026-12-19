@@ -1,4 +1,4 @@
-package com.example.screen_helper;
+package io.github.tozxii.screen_helper;
 
 import android.app.Activity;
 import android.util.DisplayMetrics;

@@ -30,10 +30,46 @@ private func computeIfSome<T: Any, S: Any>(optional: T?, computation: ((T) -> S)
 @available(iOS 9.0, *)
 extension UIScreen {
 
+  /// Pixel density used to estimate the screen size of iPhone models that are
+  /// not listed below yet. Every iPhone since the iPhone 12 has about 460 pixels
+  /// per inch, except the mini and SE models and the iPhone Duo's inner display.
+  static let typicalIPhonePixelsPerInch: CGFloat = 460
+
   /// The screen dimension in inches
   public static let diagonalInInches: CGFloat? = diagonalInInches(for: UIDevice.modelIdentifier)
 
   static func diagonalInInches(for modelIdentifier: String) -> CGFloat? {
+    return diagonalInInches(for: modelIdentifier, nativeSize: main.nativeBounds.size)
+  }
+
+  /// Returns the listed diagonal for known models. For an iPhone model that is
+  /// not listed yet, estimates the diagonal from its native resolution and
+  /// `typicalIPhonePixelsPerInch`, so new iPhones keep working until the list
+  /// is updated. Returns nil for other unknown models, such as new iPads, whose
+  /// pixel densities vary too much to estimate.
+  static func diagonalInInches(for modelIdentifier: String, nativeSize: CGSize) -> CGFloat? {
+    if let listed = listedDiagonalInInches(for: modelIdentifier, nativeSize: nativeSize) {
+      return listed
+    }
+    guard modelIdentifier.hasPrefix("iPhone") else { return .none }
+    return estimatedDiagonalInInches(
+      nativeSize: nativeSize, pixelsPerInch: typicalIPhonePixelsPerInch)
+  }
+
+  /// Estimates a diagonal in inches from a native resolution and pixel density.
+  static func estimatedDiagonalInInches(nativeSize: CGSize, pixelsPerInch: CGFloat) -> CGFloat? {
+    guard nativeSize.width.isFinite, nativeSize.height.isFinite,
+      nativeSize.width > 0, nativeSize.height > 0,
+      pixelsPerInch.isFinite, pixelsPerInch > 0
+    else { return .none }
+    let diagonalInPixels = sqrt(
+      nativeSize.width * nativeSize.width + nativeSize.height * nativeSize.height)
+    return diagonalInPixels / pixelsPerInch
+  }
+
+  private static func listedDiagonalInInches(for modelIdentifier: String, nativeSize: CGSize)
+    -> CGFloat?
+  {
     switch modelIdentifier {
     case "iPhone4,1":  // iPhone 4S
       return 3.5
@@ -113,7 +149,6 @@ extension UIScreen {
     case "iPhone19,4":  // iPhone Duo (foldable: 5.4" outer display, 7.6" inner display)
       // The two displays have different native resolutions:
       // outer 1398 x 2034 pixels, inner 1878 x 2670 pixels.
-      let nativeSize = UIScreen.main.nativeBounds.size
       let longSide = max(nativeSize.width, nativeSize.height)
       return longSide < 2400 ? 5.4 : 7.6
 
@@ -174,7 +209,7 @@ extension UIScreen {
     case "iPad14,5", "iPad14,6":  // iPad Pro (12.9 inch, 6th generation)
       return 12.9
 
-    default:  // unknown model identifier
+    default:  // not listed yet
       return .none
     }
   }

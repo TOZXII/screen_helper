@@ -10,7 +10,7 @@ public class ScreenSizeHelper {
   }
 
   static func sizeInInches(modelIdentifier: String, resolution: CGSize) -> [String: CGFloat]? {
-    guard let diagonal = UIScreen.diagonalInInches(for: modelIdentifier),
+    guard let diagonal = UIScreen.diagonalInInches(for: modelIdentifier, nativeSize: resolution),
       resolution.width.isFinite, resolution.height.isFinite,
       resolution.width > 0, resolution.height > 0
     else { return nil }
