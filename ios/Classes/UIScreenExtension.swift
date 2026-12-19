@@ -79,16 +79,19 @@ extension UIScreen {
     case "iPhone15,4": fallthrough  // iPhone 15
     case "iPhone16,1": fallthrough  // iPhone 15 Pro
     case "iPhone17,3": fallthrough  // iPhone 16
-    case "iPhone17,5":  // iPhone 16e
+    case "iPhone17,5": fallthrough  // iPhone 16e
+    case "iPhone18,5":  // iPhone 17e
       return 6.1
 
     case "iPhone17,1": fallthrough  // iPhone 16 Pro
     case "iPhone18,1": fallthrough  // iPhone 17 Pro
-    case "iPhone18,3":  // iPhone 17
+    case "iPhone18,3": fallthrough  // iPhone 17
+    case "iPhone19,2":  // iPhone 18 Pro
       return 6.3
 
     case "iPhone17,2": fallthrough  // iPhone 16 Pro Max
-    case "iPhone18,2":  // iPhone 17 Pro Max
+    case "iPhone18,2": fallthrough  // iPhone 17 Pro Max
+    case "iPhone19,3", "iPhone19,7":  // iPhone 18 Pro Max
       return 6.9
 
     case "iPhone11,4", "iPhone11,6": fallthrough  // iPhone XS Max
@@ -104,6 +107,13 @@ extension UIScreen {
     case "iPhone16,2": fallthrough  // iPhone 15 Pro Max
     case "iPhone17,4":  // iPhone 16 Plus
       return 6.7
+
+    case "iPhone19,4":  // iPhone Duo (foldable: 5.4" outer display, 7.6" inner display)
+      // The two displays have different native resolutions:
+      // outer 1398 x 2034 pixels, inner 1878 x 2670 pixels.
+      let nativeSize = UIScreen.main.nativeBounds.size
+      let longSide = max(nativeSize.width, nativeSize.height)
+      return longSide < 2400 ? 5.4 : 7.6
 
     case "iPad2,5", "iPad2,6", "iPad2,7": fallthrough  // iPad Mini
     case "iPad4,4", "iPad4,5", "iPad4,6": fallthrough  // iPad Mini 2
