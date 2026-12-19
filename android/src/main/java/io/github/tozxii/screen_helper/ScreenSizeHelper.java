@@ -26,10 +26,13 @@ public class ScreenSizeHelper {
         DisplayMetrics metrics = new DisplayMetrics();
         WindowManager windowManager = activity.getWindowManager();
 
-        // Check Android version to use appropriate method for getting screen metrics
+        // Measure the whole display, not the app's window, so split-screen and
+        // multi-window modes report the same size as full screen (as on iOS).
+        // Both paths follow the current rotation.
         if (sdkVersion >= Build.VERSION_CODES.R) {
-            // For Android 11 (API 30) and above
-            Rect bounds = windowManager.getCurrentWindowMetrics().getBounds();
+            // For Android 11 (API 30) and above: the largest window the
+            // display allows, which is the full display.
+            Rect bounds = windowManager.getMaximumWindowMetrics().getBounds();
             metrics.widthPixels = bounds.width();
             metrics.heightPixels = bounds.height();
         } else {
